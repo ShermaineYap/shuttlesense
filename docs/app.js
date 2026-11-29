@@ -146,7 +146,7 @@
   });
   try {
     const s = await fetch("seeds.json").then((r) => r.json());
-    const f = (k) => `${(s[k].mean * 100).toFixed(1)}%`;
+    const f = (k) => `${(Math.round(s[k].mean * 1000 + 1e-9) / 10).toFixed(1)}%`;
     $("#seeds-text").textContent = `Is that lead real? Repeating the whole comparison over five other match splits, the network averaged ${f("GRU")} top-1, the random forest ${f("Random forest")} and the trigram table ${f("Trigram")}. The network came out ahead of the random forest in ${s.gru_beats_rf_in}.`;
   } catch (e) { /* robustness numbers are optional */ }
   const rec = $("#recall");
