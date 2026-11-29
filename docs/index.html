@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShuttleSense: predict the next badminton shot</title>
+<meta name="description" content="A GRU trained on 33,000 professional badminton strokes predicts the next shot in a rally. Runs entirely in your browser.">
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#predict">Skip to the predictor</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <p class="wordmark">ShuttleSense</p>
+    <nav aria-label="Sections">
+      <a href="#predict">Predict</a>
+      <a href="#replay">Replay a rally</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/REPO_PLACEHOLDER" id="repo-link">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="predict" class="court" aria-labelledby="predict-h">
+    <div class="wrap">
+      <h1 id="predict-h">Two shots in. What comes back?</h1>
+      <p class="lede">Set the last two shots of a rally. A recurrent neural network trained on professional singles matches predicts the reply, right here in your browser.</p>
+
+      <div class="rally-builder">
+        <fieldset class="shot" id="shot1">
+          <legend>Shot 1</legend>
+          <label>Shot type <select data-k="type"></select></label>
+          <label>Landed in zone <select data-k="landing_area"></select></label>
+          <label>Hitter stood in zone <select data-k="player_location_area"></select></label>
+          <div class="toggles">
+            <label class="tog"><input type="checkbox" data-k="backhand"> Backhand</label>
+            <label class="tog"><input type="checkbox" data-k="aroundhead"> Around the head</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="shot" id="shot2">
+          <legend>Shot 2</legend>
+          <label>Shot type <select data-k="type"></select></label>
+          <label>Landed in zone <select data-k="landing_area"></select></label>
+          <label>Hitter stood in zone <select data-k="player_location_area"></select></label>
+          <div class="toggles">
+            <label class="tog"><input type="checkbox" data-k="backhand"> Backhand</label>
+            <label class="tog"><input type="checkbox" data-k="aroundhead"> Around the head</label>
+          </div>
+        </fieldset>
+
+        <div class="shot answer" aria-live="polite">
+          <p class="answer-label">Shot 3, predicted</p>
+          <p class="answer-type" id="answer-type">…</p>
+          <p class="answer-conf" id="answer-conf"></p>
+        </div>
+      </div>
+
+      <div class="dist">
+        <h2>Every possible reply</h2>
+        <p class="hint">Yellow bars are the network. The white tick is what a simple "last shot only" frequency table would say, for comparison.</p>
+        <ol id="bars" class="bars"></ol>
+      </div>
+      <p class="zones-note">Zones use the dataset's own 1–10 court-area codes. The dataset records shot type, landing zone, hitter position and stroke side for every shot.</p>
+    </div>
+  </section>
+
+  <section id="replay" class="paper" aria-labelledby="replay-h">
+    <div class="wrap">
+      <h2 id="replay-h">Replay a real rally</h2>
+      <p class="lede dark">These rallies come from matches the model never saw during training. Step through one and watch it guess each reply before it happens. It gets plenty wrong, and you will see where.</p>
+
+      <div class="replay-controls">
+        <label>Rally <select id="rally-select"></select></label>
+        <button id="step" type="button">Show next shot</button>
+        <button id="play" type="button" class="ghost">Play the whole rally</button>
+        <button id="restart" type="button" class="ghost">Start over</button>
+      </div>
+
+      <p class="tally" id="tally" aria-live="polite"></p>
+      <ol class="strip" id="strip"></ol>
+    </div>
+  </section>
+
+  <section id="results" class="paper results" aria-labelledby="results-h">
+    <div class="wrap">
+      <h2 id="results-h">How well does it work?</h2>
+      <p class="lede dark" id="split-text"></p>
+
+      <table class="scores">
+        <caption>Accuracy on held-out matches. Top-3 counts a hit when the real reply is among the three most likely.</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Top-1</th><th scope="col">Top-3</th><th scope="col">Macro F1</th></tr></thead>
+        <tbody id="scores-body"></tbody>
+      </table>
+
+      <p class="dark" id="seeds-text"></p>
+
+      <div class="two-col">
+        <div>
+          <h3>Where it is strong and weak</h3>
+          <p>Share of each real reply the network named correctly as its first choice.</p>
+          <ol id="recall" class="recall"></ol>
+        </div>
+        <div>
+          <h3>Honest limits</h3>
+          <ul class="limits">
+            <li>Trained on professional singles from 2022 (ShuttleSet22). Club play and doubles will differ.</li>
+            <li>It predicts shot type only, not where the shuttle will land.</li>
+            <li>The gain over the strongest baseline is small: about one percentage point on average, and not on every split.</li>
+            <li>It rarely names push/rush or drive replies, which are the rarer shots in the data.</li>
+            <li>It sees only the last two shots, not the score, the players or their habits.</li>
+          </ul>
+          <h3>How it was built</h3>
+          <p>A single-layer GRU with 64 hidden units reads each of the last two shots as 32 features: type, landing zone, hitter zone, backhand and around-the-head. It was trained in PyTorch with early stopping on a validation set of separate matches. The trained weights run in plain JavaScript on this page, checked against PyTorch to within 0.000001.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Data: ShuttleSet22, Wang, Du, Peng and Ik, IJCAI 2024 Demo Track, MIT licence. Built by Shermaine Yap for the Creators AI Winter Challenge 2026. The model approach extends my university coursework; the app, retraining script and site are new. Fonts: Barlow, SIL Open Font License.</p>
+  </div>
+</footer>
+
+<script src="gru.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
