@@ -8,7 +8,7 @@ The model runs entirely in your browser in plain JavaScript. There's no server, 
 
 ## Results
 
-Scores are on 7 held-out matches (4,082 predictions). The data was split **by match**, so no match appears in more than one of the train, validation and test sets.
+The model learned from 20,611 strokes in 31 training matches. Scores are on 7 held-out matches (4,082 predictions). The data was split **by match**, so no match appears in more than one of the train, validation and test sets.
 
 | Model | Top-1 | Top-3 | Macro F1 |
 |---|---|---|---|
